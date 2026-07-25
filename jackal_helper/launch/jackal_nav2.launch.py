@@ -78,7 +78,7 @@ def generate_launch_description():
 
     declare_map_yaml_cmd = DeclareLaunchArgument(
         'map',
-        default_value=os.path.join(bringup_dir, 'maps', 'tb3_sandbox.yaml'),
+        default_value=os.path.join(local_bringup_dir, 'maps','037_aruco_base', '037_world_base_aruco.yaml'),
     )
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(
@@ -206,10 +206,9 @@ def generate_launch_description():
     gazebo_server = ExecuteProcess(
         cmd=['gz', 'sim', '-r', '-s', world_sdf],
         output='screen',
-        condition=IfCondition(use_simulator)
+        condition=IfCondition(use_simulator),
+        env={**os.environ, 'LIBGL_ALWAYS_SOFTWARE': '1'}, 
     )
-    set_env_vars_gz = SetEnvironmentVariable(
-        'LIBGL_ALWAYS_SOFTWARE', "0")
 
     remove_temp_sdf_file = RegisterEventHandler(event_handler=OnShutdown(
         on_shutdown=[
@@ -264,7 +263,7 @@ def generate_launch_description():
     ld.add_action(declare_robot_sdf_cmd)
     ld.add_action(declare_use_respawn_cmd)
 
-    ld.add_action(set_env_vars_gz)
+    #ld.add_action(set_env_vars_gz)
 
     ld.add_action(world_sdf_xacro)
     ld.add_action(remove_temp_sdf_file)
