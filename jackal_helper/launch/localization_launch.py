@@ -101,7 +101,7 @@ def generate_launch_description():
     )
 
     declare_params_file_cmd_ekf = DeclareLaunchArgument(
-        'params_file_ekf',
+        'params_file_ekf', 
         default_value=os.path.join(local_bringup_dir, 'params', 'ekf_params.yaml'),
         description='Full path to the ROS2 parameters file to use for the ekf',
     )
@@ -185,6 +185,35 @@ def generate_launch_description():
                 output='screen',
                 arguments=['--ros-args', '--log-level', log_level],
                 parameters=[{'autostart': autostart}, {'node_names': lifecycle_nodes}],
+            ),
+            Node(
+                package='robot_localization',
+                executable='ekf_node',
+                name='ekf_filter_node',
+                output='screen',
+                respawn=use_respawn,
+                respawn_delay=2.0,
+                parameters=[configured_params_ekf],
+                arguments=['--ros-args', '--log-level', log_level],
+                remappings=remappings,
+            ),
+            Node(
+                package='jackal_helper',
+                executable='aruco_node.py',
+                name='aruco_node',
+                output='screen',
+                respawn=use_respawn,
+                respawn_delay=2.0,
+                parameters=[
+                    {
+                        'use_sim_time': use_sim_time,
+                        'image_topic': '/camera/image_raw',
+                        'camera_info_topic': '/camera/camera_info',
+                        'marker_size': 0.4,
+                    }
+                ],
+            arguments=['--ros-args', '--log-level', log_level],
+            remappings=[('aruco_odom', '/aruco/odom')],
             ),
         ],
     )

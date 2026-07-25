@@ -40,6 +40,10 @@
 
   <!-- Navigation -->
   <depend>nav2_bringup</depend>
+  
+  <depend>cv_bridge</depend>
+  <depend>sensor_msgs</depend>
+  <depend>tf_transformations</depend>
 
   <!-- Makes the launch files available to ros2 launch command.  -->
   <exec_depend>ros2launch</exec_depend>

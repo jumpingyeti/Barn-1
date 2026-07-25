@@ -43,6 +43,7 @@ ament_python_install_package(${PROJECT_NAME})
 install(PROGRAMS
   scripts/gazebo_simulation.py
   scripts/barn_runner.py
+  scripts/aruco_node.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

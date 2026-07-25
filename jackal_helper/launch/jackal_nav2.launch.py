@@ -78,7 +78,7 @@ def generate_launch_description():
 
     declare_map_yaml_cmd = DeclareLaunchArgument(
         'map',
-        default_value=os.path.join(local_bringup_dir, 'maps','037_aruco_base', '037_world_base_aruco.yaml'),
+        default_value=os.path.join(bringup_dir, 'maps', 'tb3_sandbox.yaml'),
     )
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(
@@ -101,7 +101,7 @@ def generate_launch_description():
 
     declare_use_composition_cmd = DeclareLaunchArgument(
         'use_composition',
-        default_value='True',
+        default_value='False',
         description='Whether to use composed bringup',
     )
 
@@ -209,7 +209,7 @@ def generate_launch_description():
         condition=IfCondition(use_simulator)
     )
     set_env_vars_gz = SetEnvironmentVariable(
-        'LIBGL_ALWAYS_SOFTWARE', "1")
+        'LIBGL_ALWAYS_SOFTWARE', "0")
 
     remove_temp_sdf_file = RegisterEventHandler(event_handler=OnShutdown(
         on_shutdown=[
