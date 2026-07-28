@@ -231,7 +231,8 @@ def nav2_bringup_setup(context, *args, **kwargs):
                 respawn_delay=2.0,
                 parameters=[configured_params],
                 arguments=['--ros-args', '--log-level', log_level],
-                remappings=remappings + [('cmd_vel', 'cmd_vel_nav')],
+                remappings=remappings
+                + [('cmd_vel', 'cmd_vel_nav'), ('cmd_vel_smoothed', '/cmd_vel')],
             ),
             Node(
                 package='nav2_lifecycle_manager',
@@ -250,3 +251,4 @@ def generate_launch_description():
     ld = LaunchDescription(ARGUMENTS)
     ld.add_action(OpaqueFunction(function=nav2_bringup_setup))
     return ld
+

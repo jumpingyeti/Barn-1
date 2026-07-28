@@ -15,7 +15,7 @@
 import os
 
 from ament_index_python.packages import get_package_share_directory
-
+from launch_ros.actions import PushROSNamespace, SetRemap
 from launch import LaunchDescription
 from launch.actions import (
     DeclareLaunchArgument,
@@ -145,6 +145,7 @@ def generate_launch_description():
     bringup_cmd_group = GroupAction(
         [
             PushROSNamespace(condition=IfCondition(use_namespace), namespace=namespace),
+            SetRemap(src='cmd_vel_smoothed', dst='cmd_vel'),
             Node(
                 condition=IfCondition(use_composition),
                 name='nav2_container',
@@ -182,6 +183,7 @@ def generate_launch_description():
                     'use_composition': use_composition,
                     'use_respawn': use_respawn,
                     'container_name': 'nav2_container',
+                    'use_velocity_smoother': 'True',
                 }.items(),
             ),
             IncludeLaunchDescription(
@@ -224,3 +226,4 @@ def generate_launch_description():
     ld.add_action(bringup_cmd_group)
 
     return ld
+
