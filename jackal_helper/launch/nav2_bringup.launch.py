@@ -75,7 +75,7 @@ def jackal_nav2_setup(context, *args, **kwargs):
     if len(eval_scan_topic) == 0:
         eval_scan_topic = '/front/scan'
 
-    file_parameters = PathJoinSubstitution([setup_path, LaunchConfiguration('nav2_params_file')])
+    file_parameters = LaunchConfiguration('nav2_params_file')
 
     rewritten_parameters = RewrittenYaml(
         source_file=file_parameters,
@@ -119,7 +119,7 @@ def nav2_bringup_setup(context, *args, **kwargs):
     use_sim_time = LaunchConfiguration('use_sim_time')
     set_autostart_lc = SetLaunchConfiguration('autostart', 'True') #LaunchConfiguration('autostart')
     autostart = LaunchConfiguration('autostart')
-    params_file = jackal_rewritten_parameters #LaunchConfiguration('params_file')
+    params_file = LaunchConfiguration('nav2_params_file')
     # use_composition = 'False' #LaunchConfiguration('use_composition')
     container_name = 'nav2_container' #LaunchConfiguration('container_name')
     container_name_full = (namespace, '/', container_name)
@@ -218,7 +218,11 @@ def nav2_bringup_setup(context, *args, **kwargs):
                 output='screen',
                 respawn=use_respawn,
                 respawn_delay=2.0,
-                parameters=[configured_params],
+                parameters=[
+                    {
+                        'odom_topic': '/odometry/filtered',
+                    }
+                ],
                 arguments=['--ros-args', '--log-level', log_level],
                 remappings=remappings,
             ),

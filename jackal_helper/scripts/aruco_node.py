@@ -74,7 +74,7 @@ def marker_pose_matrix(x, y, z, facing_yaw):
     since the SDF's plane-normal rotation only spins about the normal axis.
     """
     z_axis = np.array([np.cos(facing_yaw), np.sin(facing_yaw), 0.0])
-    y_axis = np.array([0.0, 0.0, -1.0])           # marker "down" = world down
+    y_axis = np.array([0.0, 0.0, 1.0])            # marker "down" = world down
     x_axis = np.cross(y_axis, z_axis)              # right-handed: X = Y x Z
 
     T = np.eye(4)
@@ -133,7 +133,7 @@ class ArucoNode(Node):
         self.create_subscription(CameraInfo, camera_info_topic, self.camera_info_cb, 10)
         self.create_subscription(Image, image_topic, self.image_cb, 10)
 
-        self.get_logger().info('aruco_node started, waiting for camera info...')
+        self.get_logger().info('aruco_node started, waiting for camera info')
 
     def camera_info_cb(self, msg: CameraInfo):
         if self.camera_matrix is None:
@@ -163,7 +163,18 @@ class ArucoNode(Node):
 
         for i, marker_id in enumerate(ids.flatten()):
             if marker_id not in MARKER_WORLD_POSES:
+                self.get_logger().warn(f"Detected unmapped marker ID: {marker_id}", throttle_duration_sec=2.0)
                 continue
+
+            # Extract translation vector to calculate distance from camera
+            tvec = tvecs[i].flatten()
+            distance = np.linalg.norm(tvec)
+            self.get_logger().info(
+                f"Detected Marker ID {marker_id} | "
+                f"Distance: {distance:.2f} m | "
+                f"tvec (x,y,z): [{tvec[0]:.2f}, {tvec[1]:.2f}, {tvec[2]:.2f}]",
+                throttle_duration_sec=1.0
+            )
 
             # Marker pose in the OpenCV/optical camera frame.
             T_optical_marker = rvec_tvec_to_matrix(rvecs[i], tvecs[i])
@@ -178,14 +189,17 @@ class ArucoNode(Node):
             T_world_marker = marker_pose_matrix(wx, wy, wz, wyaw)
 
             # T_world_camera = T_world_marker * inv(T_marker_camera)
-            #                = T_world_marker * inv(T_camera_marker)^-1 ... careful:
-            # T_camera_marker maps marker-frame points into camera frame, i.e. it is
-            # the pose of the marker AS SEEN FROM the camera. Its inverse gives the
-            # camera's pose as seen from the marker, expressed in marker coordinates.
             T_marker_camera = np.linalg.inv(T_camera_marker)
             T_world_camera = T_world_marker @ T_marker_camera
 
             T_world_base = T_world_camera @ np.linalg.inv(self.T_base_camera)
+
+            est_x = T_world_base[0, 3]
+            est_y = T_world_base[1, 3]
+            self.get_logger().info(
+                f"Estimated Robot Pose from Marker {marker_id} -> X: {est_x:.2f} m, Y: {est_y:.2f} m",
+                throttle_duration_sec=1.0
+            )
 
             self.publish_odom(T_world_base, msg.header.stamp)
             break  # one marker per frame is enough; remove to fuse multiple
@@ -193,7 +207,7 @@ class ArucoNode(Node):
     def publish_odom(self, T_world_base, stamp):
         odom = Odometry()
         odom.header.stamp = stamp
-        odom.header.frame_id = 'odom'
+        odom.header.frame_id = 'map'
         odom.child_frame_id = 'base_link'
 
         odom.pose.pose.position.x = T_world_base[0, 3]
@@ -226,4 +240,3 @@ def main(args=None):
 
 if __name__ == '__main__':
     main()
-

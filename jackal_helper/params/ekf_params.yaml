@@ -5,8 +5,8 @@ ekf_filter_node:
     two_d_mode: true
 
     odom_frame: odom
-    base_link_frame: base_footprint
-    world_frame: odom
+    base_link_frame: base_link
+    world_frame: map
 
     my_test_parameter: "I loaded the YAML!"
 

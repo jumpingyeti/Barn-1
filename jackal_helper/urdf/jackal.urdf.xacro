@@ -26,14 +26,6 @@
   <material name="black"><color rgba="0.15 0.15 0.15 1.0" /></material>
 
 
-  <link name="base_footprint"></link>
-
-  <joint name="base_footprint_joint" type="fixed">
-    <origin xyz="0 0 0" rpy="0 0 0" />
-    <parent link="base_footprint"/>
-    <child link="base_link" />
-  </joint>
-
   <link name="base_link"></link>
 
   <joint name="base_link_joint" type="fixed">
@@ -227,7 +219,9 @@
         <wheel_radius>${wheel_radius}</wheel_radius>
         <topic>cmd_vel</topic>
         <odom_topic>odom</odom_topic>
-        <broadcast_tf>false</broadcast_tf>
+        <broadcast_tf>true</broadcast_tf>
+        <publish_odom_tf>true</publish_odom_tf>
+        <tf_topic>/tf</tf_topic>
         <frame_id>odom</frame_id>
         <child_frame_id>base_link</child_frame_id>
         <odom_publish_frequency>30</odom_publish_frequency>
