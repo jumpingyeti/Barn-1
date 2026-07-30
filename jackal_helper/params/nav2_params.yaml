@@ -60,8 +60,9 @@ bt_navigator:
     # plugin_lib_names is used to add custom BT plugins to the executor (vector of strings).
     # Built-in plugins are added automatically
     # plugin_lib_names: []
-    default_nav_to_pose_bt_xml: "nav2_tree.xml"
-
+    default_nav_to_pose_bt_xml: "$(find-pkg-share jackal_helper)/config/nav2_tree.xml"
+    default_nav_through_poses_bt_xml: "$(find-pkg-share jackal_helper)/config/nav2_tree.xml"
+    
     error_code_names:
       - compute_path_error_code
       - follow_path_error_code
