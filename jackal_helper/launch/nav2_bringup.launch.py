@@ -218,11 +218,7 @@ def nav2_bringup_setup(context, *args, **kwargs):
                 output='screen',
                 respawn=use_respawn,
                 respawn_delay=2.0,
-                parameters=[
-                    {
-                        'odom_topic': '/odometry/filtered',
-                    }
-                ],
+                parameters=[configured_params],
                 arguments=['--ros-args', '--log-level', log_level],
                 remappings=remappings,
             ),
